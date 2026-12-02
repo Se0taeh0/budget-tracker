@@ -1542,8 +1542,8 @@ window.addEventListener("unhandledrejection", function(e){
     if (reduceMotion) e = 0;
 
     var spd = reduceMotion ? 0 : 1;
-    w.phaseFront += dt * (0.8 + e * 4.5) * spd;
-    w.phaseBack  += dt * (0.55 + e * 3.2) * spd;
+    w.phaseFront += dt * (0.6 + e * 3.0) * spd;
+    w.phaseBack  += dt * (0.45 + e * 2.2) * spd;
     w.bobFront   += dt * (1.6 + e * 2.6) * spd;
 
     var fillEl = document.getElementById("waterFill");
@@ -1553,17 +1553,17 @@ window.addEventListener("unhandledrejection", function(e){
       var W = Math.max(60, Math.round(fillEl.clientWidth));
       var H = 80, base = 22;                 // 수면 기준선 = 물 높이(위쪽 22px 여유)
       var k = 2 * Math.PI / (W * 0.48);      // 원 안에 물결 마루가 2개쯤 보이게
-      var A = 3 + e * 9;                     // 평소 물결 3px, 크게 오르면 12px까지
+      var A = 1.8 + e * 5;                   // 평소 물결 1.8px, 크게 오르면 6.8px까지
       // 출렁임: 한쪽이 올라가면 반대쪽이 내려가는 큰 흔들림(정상파)
-      var slosh = Math.sin(w.bobFront * 1.7) * e * 8;
+      var slosh = Math.sin(w.bobFront * 1.7) * e * 4;
       var front = [
         {amp: A,        k: k,       ph: -w.phaseFront * 2.2},
-        {amp: A * 0.45, k: k * 2.3, ph:  w.phaseFront * 3.1 + 1.3},
+        {amp: A * 0.25, k: k * 2.3, ph:  w.phaseFront * 3.1 + 1.3},
         {amp: slosh,    k: Math.PI / W, ph: -Math.PI / 2}
       ];
       var back = [
         {amp: A * 0.9,  k: k * 0.85, ph:  w.phaseBack * 2.0 + 2.1},
-        {amp: A * 0.35, k: k * 1.9,  ph: -w.phaseBack * 2.7},
+        {amp: A * 0.2,  k: k * 1.9,  ph: -w.phaseBack * 2.7},
         {amp: -slosh * 0.7, k: Math.PI / W, ph: -Math.PI / 2}
       ];
       var vb = "0 0 " + W + " " + H;
