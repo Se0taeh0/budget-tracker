@@ -197,6 +197,11 @@
     overflow: visible;
     transition: height 0.8s cubic-bezier(.22,.9,.3,1), background 0.3s ease, opacity 0.3s ease;
   }
+  .water-fill { transform-origin: 50% 0%; }
+  .water-fill::after {
+    content: ""; position: absolute; left: -10%; right: -10%; top: 100%; height: 60px;
+    background: inherit;
+  }
   .water-fill.over { background: var(--accent-red); }
   .water-fill.empty { opacity: 0; }
   .wave-backdrop {
@@ -934,6 +939,67 @@
   .tx-row.dragging { opacity: .4; cursor: grabbing; }
   .tx-row.drop-before { box-shadow: inset 0 3px 0 0 #4F7BFF; }
   .tx-row.drop-after  { box-shadow: inset 0 -3px 0 0 #4F7BFF; }
+  /* ---------- 종이 질감 (paper texture) ---------- */
+  :root {
+    /* 종이 섬유 노이즈 */
+    --paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.29  0 0 0 0 0.20  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
+    /* 굵은 얼룩(종이 결) */
+    --paper-mottle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='4' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.45  0 0 0 0 0.30  0 0 0 0.9 -0.35'/></filter><rect width='100%' height='100%' filter='url(%23m)' opacity='0.35'/></svg>");
+    /* 잉크 번짐용 미세 노이즈 (버튼 위) */
+    --ink-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='i'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 -0.45'/></filter><rect width='100%' height='100%' filter='url(%23i)' opacity='0.5'/></svg>");
+    --paper-shadow: 0 1px 1px rgba(80,60,30,0.08), 0 3px 8px -2px rgba(80,60,30,0.16);
+  }
+
+  body {
+    background-color: var(--bg);
+    background-image: var(--paper-grain), var(--paper-mottle),
+      radial-gradient(ellipse at 50% 35%, rgba(255,252,242,0.55), rgba(120,95,55,0.10) 85%);
+    background-attachment: fixed;
+  }
+
+  /* 카드: 책상 위에 올린 종이 한 장 */
+  .entry-card, .ai-sheet, .ai-habit-result-inner, .analysis-insight {
+    background-color: var(--paper);
+    background-image: var(--paper-grain),
+      linear-gradient(175deg, rgba(255,255,255,0.55), rgba(225,212,185,0.18));
+    box-shadow: var(--paper-shadow);
+  }
+  .entry-card { border-color: rgba(35,40,49,0.20); }
+  .spend-day:not(.empty) {
+    background-image: var(--paper-grain);
+    box-shadow: 0 1px 2px rgba(80,60,30,0.10);
+  }
+
+  /* 파란 버튼·말풍선: 종이에 찍은 잉크 */
+  .entry-submit, .ai-send, .ai-tab, .income-summary, .ai-msg.user .bubble,
+  .cal-day.selected, .month-pop-grid button.selected, .ai-habit-btn {
+    background-image: var(--ink-grain);
+    background-blend-mode: soft-light;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06), 0 1px 0 rgba(0,0,0,0.08);
+  }
+  .budget-fill, .cat-fill, .water-fill {
+    background-image: var(--ink-grain);
+    background-blend-mode: soft-light;
+  }
+
+  /* 도장 원: 잉크 테두리 느낌 */
+  .stamp {
+    background-color: var(--paper);
+    background-image: var(--paper-grain), radial-gradient(circle at 40% 35%, rgba(255,255,255,0.7), rgba(255,255,255,0) 70%);
+    box-shadow: inset 0 0 18px rgba(120,95,55,0.10), var(--paper-shadow);
+  }
+
+  /* 입력칸: 살짝 눌린 종이 */
+  .entry-card input, .ai-input-row input {
+    background-color: rgba(255,253,246,0.7);
+    box-shadow: inset 0 1px 2px rgba(80,60,30,0.10);
+  }
+
+  /* ---------- 화면 보정 ---------- */
+  .ai-send, .entry-submit, .ai-tab { white-space: nowrap; }
+  .ai-send { flex: 0 0 auto; }
+  .ai-input-row input { min-width: 0; flex: 1 1 auto; width: auto; }
+  .ai-sheet { max-width: 100vw; box-sizing: border-box; }
 </style>
 </head>
 <body>
@@ -1080,7 +1146,7 @@ window.addEventListener("unhandledrejection", function(e){
 
   <aside class="ai-sheet" id="aiSheet">
   <div class="ai-sheet-head">
-    <h3>서태몽봇</h3>
+    <h3>가계봇</h3>
     <button class="ai-close" id="closeAI">닫기 ✕</button>
   </div>
   <div class="ai-month-tabs" id="aiMonthTabs"></div>
@@ -1098,7 +1164,7 @@ window.addEventListener("unhandledrejection", function(e){
 </aside>
 </div>
 
-<button class="ai-tab" id="openAI">서태몽봇</button>
+<button class="ai-tab" id="openAI">가계봇</button>
 <div class="ai-overlay" id="aiOverlay"></div>
 
 <div class="cal-pop" id="calPop">
@@ -1206,8 +1272,8 @@ window.addEventListener("unhandledrejection", function(e){
   };
   document.getElementById("txDateBtn").textContent = formatDateLabel(state.formDate);
 
-  document.querySelector(".ai-sheet-head h3").innerHTML = iconBot(16) + ' <span>서태몽봇</span>';
-  document.getElementById("openAI").innerHTML = iconBot(15) + ' <span>서태몽봇</span>';
+  document.querySelector(".ai-sheet-head h3").innerHTML = iconBot(16) + ' <span>가계봇</span>';
+  document.getElementById("openAI").innerHTML = iconBot(15) + ' <span>가계봇</span>';
   document.getElementById("aiHabitBtn").innerHTML = iconBot(14) + ' <span>AI가 소비 습관 분석해주기</span>';
 
   // ---------- custom date picker (shared popover) ----------
@@ -1446,8 +1512,11 @@ window.addEventListener("unhandledrejection", function(e){
     phaseFront: 0, phaseBack: 0,   // 누적 위상 (절대 리셋하지 않음)
     bobFront: 0, bobBack: 0,       // 상하 출렁임 위상
     energy: 0,                      // 1 = 방금 출렁, 0 = 잔잔
-    lastTs: 0
+    lastTs: 0,
+    tilt: 0, tiltVel: 0,            // 수면 기울기(도) — 용수철처럼 좌우로 출렁
+    idle: 0                         // 잔잔할 때 살랑이는 위상
   };
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function waveTick(ts){
     var w = waveEngine;
     if (!w.lastTs) w.lastTs = ts;
@@ -1489,6 +1558,16 @@ window.addEventListener("unhandledrejection", function(e){
         backdropEl.style.height = (backdropBottom - backdropTop).toFixed(2) + "px";
       }
     }
+    // 출렁임: 감쇠 용수철 (돈이 들어오면 한쪽으로 쏠렸다가 좌우로 흔들리며 잦아듦)
+    var K = 42, C = 1.9;
+    w.tiltVel += (-K * w.tilt - C * w.tiltVel) * dt;
+    w.tilt += w.tiltVel * dt;
+    w.idle += dt;
+    var idleTilt = Math.sin(w.idle * 1.3) * 1.2 + Math.sin(w.idle * 0.71) * 0.6;
+    var fillEl = document.getElementById("waterFill");
+    if (fillEl && !reduceMotion) {
+      fillEl.style.transform = "rotate(" + (w.tilt + idleTilt).toFixed(2) + "deg)";
+    }
     requestAnimationFrame(waveTick);
   }
   requestAnimationFrame(waveTick);
@@ -1499,6 +1578,9 @@ window.addEventListener("unhandledrejection", function(e){
     var waterEl = document.getElementById("waterFill");
     if (!rippleEl || !waterEl) return;
     waveEngine.energy = 1;
+    // 물이 차오르는 쪽으로 한 번 쏠렸다가 흔들리게 (방향은 번갈아)
+    waveEngine.kickDir = -(waveEngine.kickDir || -1);
+    waveEngine.tiltVel += 55 * waveEngine.kickDir;
     rippleEl.style.bottom = waterEl.style.height || "0%";
     rippleEl.classList.remove("play");
     void rippleEl.offsetWidth;
@@ -2579,7 +2661,7 @@ window.addEventListener("unhandledrejection", function(e){
       return (m.role === "user" ? "사용자: " : "AI: ") + m.content;
     }).join("\n");
 
-    var prompt = "당신은 '서태몽봇'이라는 이름의 개인 가계부 AI 재무 코치입니다. 사용자의 가계부 데이터를 바탕으로 절약을 돕고 소비 패턴을 분석해드립니다. " +
+    var prompt = "당신은 '가계봇'이라는 이름의 개인 가계부 AI 재무 코치입니다. 사용자의 가계부 데이터를 바탕으로 절약을 돕고 소비 패턴을 분석해드립니다. " +
       "한국어로 짧고 구체적이고 친근하게 답하세요. 목록이 필요하면 최대 3~4개만 쓰세요.\n\n" +
       "[이번 달 가계부 데이터]\n" + buildContext() + "\n\n" +
       (history ? ("[이전 대화]\n" + history + "\n\n") : "") +
